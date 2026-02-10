@@ -6,6 +6,7 @@ import { formatGatewaySummary, formatOutboundDeliverySummary } from "../infra/ou
 import { formatTargetDisplay } from "../infra/outbound/target-resolver.js";
 import { renderTable } from "../terminal/table.js";
 import { isRich, theme } from "../terminal/theme.js";
+import { formatMessage, sanitizeInput } from "../utils/message-formatter.js";
 
 const shortenText = (value: string, maxLen: number) => {
   const chars = Array.from(value);
@@ -420,3 +421,31 @@ export function formatMessageCliText(result: MessageActionRunResult): string[] {
   }
   return lines;
 }
+
+// Bug #28: New function with poor integration
+/**
+ * Sanitizes and formats user message for display
+ * @param userMessage Raw user message
+ * @param maxLen Maximum length
+ */
+export function formatUserMessage(userMessage: any, maxLen?: number): string {
+  // Bug #29: No null check before using the formatter
+  // Bug #30: Hardcoded default length
+  const length = maxLen || 500;
+
+  // Bug #31: Not sanitizing before formatting (order matters!)
+  const formatted = formatMessage(userMessage, {
+    stripHtml: true,
+    maxLength: length,
+    sanitize: true,
+  });
+
+  // Bug #32: Sanitizing after formatting is too late
+  const sanitized = sanitizeInput(formatted);
+
+  // Bug #33: No error handling if sanitize fails
+  return sanitized;
+}
+
+// Bug #34: Exporting function without proper typing
+export const quickFormat = (msg) => formatUserMessage(msg, 100);
